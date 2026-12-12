@@ -1330,7 +1330,7 @@ body[data-active-tab="battle"] > header{display:none}
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
         window.setShotSpin = value => {shotSpin=KanjiTraits.normalizeSpin(value);};
         function clearShotSelection(){selectedShotBody=null;pendingShotTap=null;updateCentralShotStatus();}
-        function updateCentralShotStatus(){const el=document.getElementById('central-shot-status');if(!el)return;if(battleInputMode==='inspect'){el.textContent='能力確認中・発射しません';return;}if(isBattleEnded){el.textContent='対局終了';return;}if(!isPlayerTurn){el.textContent='相手の発射を待っています';return;}if(typeof autoBattleEnabled!=='undefined'&&autoBattleEnabled){el.textContent='自動操作中・停止ボタンで手動に戻る';return;}if(isDragging&&currentDragBody){const g=centralShotGesture();el.textContent=`「${currentDragBody.gameData.char}」：引き${Math.round(g.power/120*100)}%・${KanjiShotControls.label(g.spin)}・離すと発射`;return;}el.textContent=selectedShotBody&&!selectedShotBody.gameData.isOut?`「${selectedShotBody.gameData.char}」選択中 → 点線内の空き場所を引いて発射`:'発射する文字をタップして選択';}
+        function updateCentralShotStatus(){const el=document.getElementById('central-shot-status');if(!el)return;if(battleInputMode==='inspect'){el.textContent='能力確認中・発射しません';return;}if(isBattleEnded){el.textContent='対局終了';return;}if(!isPlayerTurn){el.textContent='相手の発射を待っています';return;}if(typeof autoBattleEnabled!=='undefined'&&autoBattleEnabled){el.textContent='自動操作中・停止ボタンで手動に戻る';return;}if(isDragging&&currentDragBody){const g=centralShotGesture();if(g.moved<22){el.textContent='離すと取り消し ・ もう少し引いて発射';return;}el.textContent=`「${currentDragBody.gameData.char}」：引き${Math.round(g.power/120*100)}%・${KanjiShotControls.label(g.spin)}・離すと発射`;return;}el.textContent=selectedShotBody&&!selectedShotBody.gameData.isOut?`「${selectedShotBody.gameData.char}」選択中 → 点線内の空き場所を引いて発射`:'発射する文字をタップして選択';}
         function hideBattleStats() {
             const hud = document.getElementById('kanji-param-hud');
             document.getElementById('turn-banner').hidden=false;
@@ -2514,6 +2514,7 @@ body[data-active-tab="battle"] > header{display:none}
                 pendingElementActions.push(...KanjiElements.queueCollision(bodyA,bodyB,{bodies:[...playerBodies,...cpuBodies],turnIsPlayer:elementTurnIsPlayer}));
                 const relativeVelocity = Vector.magnitude(Vector.sub(bodyA.velocity, bodyB.velocity));
                 if (relativeVelocity > 0.8) {
+                    window.KCVoyage?.hit(relativeVelocity);
                     playSound('hit', relativeVelocity * Math.min(2, Math.sqrt((bodyA.mass + bodyB.mass) / 2)));
                     const midX = (bodyA.position.x + bodyB.position.x) / 2;
                     const midY = (bodyA.position.y + bodyB.position.y) / 2;
@@ -2900,7 +2901,9 @@ body[data-active-tab="battle"] > header{display:none}
             if (isDragging && currentDragBody) {
                 const pullVec = Vector.sub(dragStartPos, currentMousePos);
                 const maxPull = 120;
-                const pullMag = Math.min(Vector.magnitude(pullVec), maxPull);
+                const gesture = centralShotGesture();
+                const pullMag = gesture.power / centralGripMetrics().sx;
+                window.KCVoyage?.meter(ctx,currentDragBody,gesture,allBodies,centralGripMetrics(),arenaRadius,arenaCenter,battleMode!=='friend');
                 const dir = Vector.normalise(pullVec);
 
                 ctx.beginPath();
@@ -2933,6 +2936,7 @@ body[data-active-tab="battle"] > header{display:none}
             ctx.restore();
         }
         function spawnParticles(x, y, count, color) {
+            if(window.KCVoyage?.opts.fx===0)return; if(window.KCVoyage?.opts.fx===1)count=Math.min(count,5);
             for (let i = 0; i < count; i++) {
                 const angle = Math.random() * Math.PI * 2;
                 const speed = Math.random() * 4 + 1;
@@ -3183,5 +3187,14 @@ body[data-active-tab="battle"] > header{display:none}
 <script src="/replay-video-ui.js?v=20261025"></script>
 <script src="/workshop-atmosphere.js?v=20261025-guarantee1"></script>
 <link rel="stylesheet" href="/usability.css?v=20261027-safe3"><script src="/usability.js?v=20261025-ux1"></script><script src="/standalone-layout.js?v=20261027-safe1"></script>
+<link rel="stylesheet" href="/voyage.css">
+<script src="/voyage-ui.js"></script>
+<script src="/voyage-core.js"></script>
+<script src="/voyage-play.js"></script>
+<script src="/voyage-road.js"></script>
+<script src="/voyage-skills.js"></script>
+<script defer src="/voyage-study.js"></script>
+<script src="/voyage-book.js"></script>
+<script src="/voyage-modes.js"></script>
 </body>
 </html>

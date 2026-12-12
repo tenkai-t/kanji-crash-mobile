@@ -29,7 +29,9 @@ try{
   else{assert.equal(okay(await call(a,'/api/online/queue','POST',host)).status,'waiting');room=okay(await call(b,'/api/online/queue','POST',guest)).room;}
   room=await start(room,a,b);verify(room);const side=room.state.turn,actor=side?b:a,p=room.state.pieces[side*3],shot={id:device(100+a),revision:room.revision,key:p.key,dx:200-p.x,dy:200-p.y,power:.001,spin:0};
   room=okay(await call(actor,`/api/friends/rooms/${room.code}/shot`,'POST',shot));assert(room.state.pieces.slice(0,3).every(p=>p.data.teamLink==='forest'));
-  const resumed=okay(await call(a,`/api/friends/rooms/${room.code}`));assert.deepEqual(resumed.state,room.state);okay(await call(b,`/api/friends/rooms/${room.code}/leave`,'POST',{}));
+  const resumed=okay(await call(a,`/api/friends/rooms/${room.code}`));assert.deepEqual(resumed.state,room.state);const exit=await call(b,`/api/friends/rooms/${room.code}/leave`,'POST',{});
+  if(kind==='friend')okay(exit);
+  else{assert.equal(exit.status,409);assert.deepEqual(okay(await call(a,`/api/friends/rooms/${room.code}`)).state,room.state)}
  }
  console.log(JSON.stringify({calls,collectionFrameStored:true,monotonicUnlock:true,friendRules:2,onlineRules:2,derivedLinkStats:true,forgedLinkIgnored:true,shotAndResume:true}));
 }finally{f.sqlite.close();}

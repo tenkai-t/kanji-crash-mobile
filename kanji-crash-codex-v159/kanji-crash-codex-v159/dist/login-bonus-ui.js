@@ -37,7 +37,7 @@
   function armRefresh(value){clearTimeout(refreshTimer);const delay=Number.isFinite(value.serverNow)?value.nextResetAt-value.serverNow+100:60000;refreshTimer=setTimeout(()=>{if(!document.hidden)refresh(true);},Math.max(1000,Math.min(delay,86400100)));}
   function close(){if(busy||modal.classList.contains('hidden'))return;markShown();pendingAuto=false;modal.classList.add('hidden');resumePlayerEngine();if(opener?.isConnected)opener.focus({preventScroll:true});}
   function show(){if(unavailable())return false;opener=document.activeElement;pausePlayerOverlay();modal.classList.remove('hidden');render();markShown();$('btn-login-bonus-close').focus({preventScroll:true});return true;}
-  function queueAuto(){clearTimeout(autoTimer);if(!pendingAuto||!current||current.received||!current.enabled||wasShown(current.day)){pendingAuto=false;return;}if(document.hidden)return;
+  function queueAuto(){if(window.KCVoyage&&$('kv-gift')){pendingAuto=false;return;}clearTimeout(autoTimer);if(!pendingAuto||!current||current.received||!current.enabled||wasShown(current.day)){pendingAuto=false;return;}if(document.hidden)return;
    autoTimer=setTimeout(()=>{if(!pendingAuto||!current||current.received||wasShown(current.day)){pendingAuto=false;return;}if(checking||unavailable()){queueAuto();return;}pendingAuto=false;if(show())setNote(`${current.next}回目の報酬です。「受け取る」で保存します。`);},500);
   }
   async function bonusRequest(path,method='GET',body){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{return await guestRequest(path,method,body,{signal:controller.signal});}finally{clearTimeout(timer);}}

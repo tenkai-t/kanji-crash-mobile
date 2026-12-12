@@ -1,5 +1,7 @@
 # 漢字クラッシュ — GitHub / Codex 引き継ぎ版
 
+> **冒険と合体の検証版**　[変更内容・試し方・テスト結果](docs/EXPANSION.md) から確認できます。体験版を書き出すには、このフォルダーで `node scripts/build-voyage-preview.mjs ../kanji-crash-play.html` を実行してください。
+
 現在公開中の **v159** を引き継ぐソース一式です。新しいゲームへの作り替えではありません。確認日：2026-10-20（日本時間）。
 
 - 公開サイト：https://kanji-crash-mobile.prime-otter-8314.chatgpt.site

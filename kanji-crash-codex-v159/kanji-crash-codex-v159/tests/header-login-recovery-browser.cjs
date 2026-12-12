@@ -3,7 +3,7 @@ const base=process.argv[2]||'http://127.0.0.1:8787';assert.equal(new URL(base).h
 (async()=>{const b=await chromium.launch({executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH||'/usr/bin/chromium',args:['--no-sandbox']});try{
  for(const mode of ['lost','retry','reload','divergent']){
  const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true}),p=await c.newPage();let posts=0,failed=false;
- await p.goto(base+'?qa=recovery');await p.waitForFunction(()=>typeof closeModal==='function');await p.evaluate(()=>closeModal('modal-toast'));await p.locator('#modal-login-bonus').waitFor({state:'visible'});await p.waitForFunction(()=>!document.getElementById('btn-login-bonus-claim').disabled);
+ await p.goto(base+'?qa=recovery');await p.waitForFunction(()=>typeof closeModal==='function');await p.evaluate(()=>closeModal('modal-toast'));await p.locator('#kv-gift').click();await p.locator('#modal-login-bonus').waitFor({state:'visible'});await p.waitForFunction(()=>!document.getElementById('btn-login-bonus-claim').disabled);
  const before=await p.evaluate(()=>({coins:gameState.coins,inv:JSON.stringify(gameState.inventory),id:guestCredentials.guestId}));
  await p.route('**/api/login-bonus',async r=>{if(r.request().method()==='POST'){posts++;if(mode==='retry'&&!failed){failed=true;return r.fulfill({status:503,json:{error:'temporary outage'}});}if(!failed){failed=true;await r.fetch();if(mode==='reload'||mode==='divergent'){await p.evaluate(()=>{window.qaBlockRead=true});}return r.abort('failed');}}if(await p.evaluate(()=>!!window.qaBlockRead))return r.fulfill({status:503,json:{error:'temporary outage'}});return r.continue();});
  await p.locator('#btn-login-bonus-claim').tap();
